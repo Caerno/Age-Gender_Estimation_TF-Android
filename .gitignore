@@ -8,3 +8,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# fork: local build output, stub model, machine paths
+/dist/
+/tools/stub/
+/tools/local.env
