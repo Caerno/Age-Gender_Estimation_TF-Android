@@ -6,15 +6,21 @@ plugins {
 android {
     namespace = "com.ml.shubham0204.age_genderdetection"
     compileSdk = 34
+    buildToolsVersion = "34.0.0"
     defaultConfig {
         applicationId = "com.ml.shubham0204.age_genderdetection"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // CI passes -PversionCode=<run number>: an update must have a higher code than the installed app
+        versionCode = ( project.findProperty( "versionCode" ) as String? )?.toInt() ?: 1
+        versionName = "2.$versionCode"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+        // Phones only: the x86 / x86_64 copies of the TFLite and ML Kit native libraries add ~37 MB
+        ndk {
+            abiFilters += listOf( "arm64-v8a" , "armeabi-v7a" )
         }
     }
     buildTypes {
@@ -61,6 +67,12 @@ dependencies {
     implementation("androidx.compose.runtime:runtime-livedata")
     implementation("androidx.fragment:fragment-ktx:1.6.1")
 
+    // CameraX: live preview and a series of frames for analysis
+    implementation("androidx.camera:camera-core:1.3.4")
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
+
     // MLKit Face Detection
     implementation("com.google.mlkit:face-detection:16.1.5")
 
@@ -71,11 +83,11 @@ dependencies {
     // ExifInterface for Android
     implementation("androidx.exifinterface:exifinterface:1.3.6")
 
-    // TensorFlow Lite
-    implementation("org.tensorflow:tensorflow-lite:2.11.0")
-    implementation("org.tensorflow:tensorflow-lite-gpu:2.11.0")
-    implementation("org.tensorflow:tensorflow-lite-gpu-api:2.11.0")
-    implementation("org.tensorflow:tensorflow-lite-support:0.4.2")
+    // LiteRT ( TensorFlow Lite runtime, same org.tensorflow.lite API ). Models are converted with TF 2.20
+    // on Kaggle; the runtime must be new enough for their op versions, TF Lite 2.11 is not.
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+    implementation("com.google.ai.edge.litert:litert-gpu:1.4.2")
+    implementation("com.google.ai.edge.litert:litert-gpu-api:1.4.2")
 
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
